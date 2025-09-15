@@ -1,0 +1,82 @@
+/* タブUI用のスタイル */
+.tree-tabs {
+  display: flex;
+  margin-bottom: 15px;
+}
+
+.tree-tabs button {
+  padding: 8px 15px;
+  background-color: #f0f0f0;
+  color: #333;
+  border: 1px solid #d0d0d0;
+  cursor: pointer;
+  flex: 1;
+  transition: background-color 0.2s;
+}
+
+.tree-tabs button:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.tree-tabs button:last-child {
+  border-radius: 0 4px 4px 0;
+}
+
+.tree-tabs button.active {
+  background-color: #0078d4;
+  color: white;
+}
+
+.tree-tabs button:not(.active) {
+  background-color: #f0f0f0;
+  color: black;
+}
+
+/* ツリービューのセクションタイトル */
+.tree-section-title {
+  margin: 0;
+  padding: 5px 0;
+  font-size: 14px;
+  color: #333;
+  border-bottom: 1px solid #ddd;
+  margin-bottom: 8px;
+}
+
+/* ツリーセクションの間隔 */
+.tree-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-height: 100%;  /* 親要素の高さいっぱいに広げる */
+  height: calc(100% - 60px); /* タブUIの高さを考慮 */
+}
+
+/* ツリーノードのコンテナ */
+.tree-nodes-container {
+  padding: 5px 0;  /* 上下の余白を追加 */
+}
+
+/* デバイスOUとユーザーOUを視覚的に区別 */
+.tree-view-content[title="デバイスOU"] {
+  border-left: 3px solid #0078d4;
+}
+
+.tree-view-content[title="ユーザーOU"] {
+  border-left: 3px solid #107c10;
+}
+
+.tree-view-content[title="未管理オブジェクト"] {
+  border-left: 3px solid #d83b01;
+}
+
+.tree-view-content {
+  background-color: #fafafa;
+  padding: 10px;
+  border-radius: 4px;
+  margin-bottom: 10px;
+  border: 1px solid #e0e0e0;
+  max-height: calc(100vh - 200px);  /* 画面の高さから固定の値を引いて最大高さを設定 */
+  min-height: 400px; /* 最小の高さを確保 */
+  overflow-y: auto;  /* 縦方向のスクロールを可能にする */
+  flex: 1; /* 残りのスペースを埋める */
+}

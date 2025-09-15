@@ -1,0 +1,145 @@
+export interface IGroup {
+  id: string;
+  displayName: string;
+  ouPath?: string; // フルパス値（自分自身も含む）
+  displayOUPath?: string; // 表示用の親までのパス（自分自身は含まない）
+  children?: IGroup[];
+  isExpanded?: boolean;
+  level?: number;
+  // スキーマ拡張の動的プロパティに対応するためのインデックスシグネチャ
+  [key: string]: any;
+}
+
+export interface IDevice {
+  id: string;
+  displayName: string;
+  deviceId?: string;
+  operatingSystem?: string;
+  operatingSystemVersion?: string;
+  model?: string;
+  manufacturer?: string;
+  ouPath?: string; // デバイスに設定されたOU Path
+  enrolledDateTime?: string;
+  lastSyncDateTime?: string;
+  // スキーマ拡張の動的プロパティに対応するためのインデックスシグネチャ
+  [key: string]: any;
+}
+
+export interface IUser {
+  id: string;
+  displayName: string;
+  userPrincipalName?: string;
+  mail?: string;
+  companyName?: string;
+  department?: string;
+  ouPath?: string; // ユーザーに設定されたOU Path
+  // スキーマ拡張の動的プロパティに対応するためのインデックスシグネチャ
+  [key: string]: any;
+}
+
+export interface IContextMenuProps {
+  x: number;
+  y: number;
+  onCreateOU: () => void;
+  onDeleteOU: () => void;
+  onApplyIntunePolicy: () => void;
+  onSetDelegation?: () => void;
+}
+
+export interface ICreateOUDialogProps {
+  isOpen: boolean;
+  onDismiss: () => void;
+  onCreate: (ouName: string, entityType: 'device' | 'user') => Promise<void>;
+  parentGroup?: IGroup | null; // 親グループ情報（種別自動選択用）- nullを許容
+}
+
+export interface IDeviceConfiguration {
+  id: string;
+  displayName: string;
+  description?: string;
+  lastModifiedDateTime?: string;
+  createdDateTime?: string;
+  assignmentId?: string; // 割り当てID（削除時に使用）
+  [key: string]: any;
+}
+
+export interface IConfigurationContextMenuProps {
+  x: number;
+  y: number;
+  onRemoveAssignment: () => void;
+}
+
+export interface IDeviceConfigurationSelectionDialogProps {
+  isOpen: boolean;
+  onClose: () => void;
+  onSelectConfiguration: (configId: string) => Promise<void>;
+  configurations: IDeviceConfiguration[];
+  isLoading: boolean;
+}
+
+export interface IAppState {
+  isInitialized: boolean;
+  isInitializing: boolean;
+  tenantId: string;
+  schemaExtensionId: string;
+  extensionPropertyId: string | null;
+  isChecking: boolean;
+  error: string | null;
+  rootGroup: IGroup | null;
+  userRootGroup: IGroup | null;  // ユーザーOUのルートグループ
+  unmanagedGroup: IGroup | null;
+  selectedGroup: IGroup | null;
+  selectedTab: 'device' | 'user';  // 明示的なタブ状態
+  devices: IDevice[];
+  isLoadingDevices: boolean;
+  users: IUser[];
+  isLoadingUsers: boolean;
+  extensionPropertyId: string | null;
+  isChecking: boolean;
+  error: string | null;
+  rootGroup: IGroup | null; // デバイスOUのルートグループ
+  userRootGroup: IGroup | null; // ユーザーOUのルートグループ
+  unmanagedGroup: IGroup | null;
+  selectedGroup: IGroup | null;
+  devices: IDevice[];
+  isLoadingDevices: boolean;
+  users: IUser[];
+  isLoadingUsers: boolean;
+  contextMenu: { 
+    visible: boolean; 
+    x: number; 
+    y: number; 
+    group: IGroup | null;
+  };
+  deviceContextMenu: {
+    visible: boolean;
+    x: number;
+    y: number;
+    device: IDevice | null;
+  };
+  userContextMenu: {
+    visible: boolean;
+    x: number;
+    y: number;
+    user: IUser | null;
+  };
+  configurationContextMenu: {
+    visible: boolean;
+    x: number;
+    y: number;
+    configuration: IDeviceConfiguration | null;
+  };
+  isCreateOUDialogOpen: boolean;
+  moveDeviceDialogOpen: boolean;
+  moveUserDialogOpen: boolean;
+  isProcessing: boolean;
+  intuneConfigDialogOpen: boolean;
+  inheritedConfigurations: IDeviceConfiguration[];
+  inheritedConfigSourceGroups: {[configId: string]: string};
+  isLoadingInheritedConfigurations: boolean;
+  deviceConfigurations: IDeviceConfiguration[];
+  assignedConfigurations: IDeviceConfiguration[];
+  isLoadingConfigurations: boolean;
+  isLoadingAssignedConfigurations: boolean;
+  delegationDialogOpen: boolean;
+}

@@ -1,0 +1,57 @@
+.inherited-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  border: 1px solid #e1e1e8;
+}
+
+.inherited-table thead tr {
+  background-color: #e6f3ff;
+  color: #0078d4;
+}
+
+.inherited-table th, 
+.inherited-table td {
+  padding: 8px;
+  border-bottom: 1px solid #e1e1e8;
+}
+
+.inherited-table tbody tr {
+  background-color: #f9f9fb;
+}
+
+.inherited-table tbody tr:hover {
+  background-color: #e6f3ff;
+}
+
+.configuration-item.inherited {
+  background-color: #f0f8ff;
+}
+
+.hint-text {
+  font-size: 12px;
+  color: #666;
+  font-style: italic;
+  margin-top: 5px;
+  margin-bottom: 0;
+}
+
+.inherited-configurations {
+  margin-top: 20px;
+  padding: 5px;
+  border: 1px solid #e1e1e8;
+  border-radius: 4px;
+}
+
+.inherited-configurations .list-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background-color: #e6f3ff;
+  padding: 8px !important;
+  border-radius: 4px 4px 0 0;
+}
+
+.inherited-configurations .list-header h4 {
+  color: #0078d4;
+}

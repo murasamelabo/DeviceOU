@@ -1,0 +1,30 @@
+.split-container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+}
+
+.upper-section {
+  flex: 2;  /* 1から2に変更し、より大きな割合を取るように */
+  overflow: auto;
+  padding: 10px;
+  border-bottom: 2px solid #ddd;
+  min-height: 50%;  /* 最小高さを40%から50%に増やす */
+  max-height: 70%;  /* 最大高さを60%から70%に増やす */
+}
+
+.lower-section {
+  flex: 1;
+  overflow: auto;
+  padding: 10px;
+  min-height: 30%;  /* 下部セクションの最小高さを40%から30%に減らす */
+}
+
+.upper-section h3,
+.lower-section h3 {
+  margin-top: 0;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #eee;
+  color: #333;
+}
