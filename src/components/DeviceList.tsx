@@ -13,7 +13,7 @@ export interface DeviceListProps {
 }
 
 const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceContextMenu, selectedGroupName, selectedGroupId, selectedGroupOUPath, onImportDevices, schemaExtensionId }) => {
-  // 状態管理
+  // State management
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [devicesPerPage] = useState<number>(10);
@@ -28,44 +28,44 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
     date: 100
   });
   
-  // 列幅調整のための状態
+  // State for column resizing
   const [resizingColumn, setResizingColumn] = useState<string | null>(null);
   const [startX, setStartX] = useState<number>(0);
   const [startWidth, setStartWidth] = useState<number>(0);
   const tableRef = useRef<HTMLTableElement>(null);
 
-  // 検索条件が変わるたびにフィルター適用
+  // Apply filtering whenever the search term changes
   useEffect(() => {
-    // 空の検索語の場合はすべてのデバイスを表示
+  // If search term is empty show all devices
     if (searchTerm.trim() === '') {
       setFilteredDevices(devices);
       setCurrentPage(1);
       return;
     }
 
-    // 検索条件に基づいてデバイスをフィルタリング
+  // Filter devices by search criteria (display name or object ID)
     const filtered = devices.filter(device => 
       (device.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) || 
       device.id?.toLowerCase().includes(searchTerm.toLowerCase()))
     );
     
     setFilteredDevices(filtered);
-    setCurrentPage(1); // フィルタリングした時は1ページ目に戻る
+  setCurrentPage(1); // Reset to page 1 after filtering
   }, [searchTerm, devices]);
 
-  // ページングのための処理
+  // Pagination calculations
   const indexOfLastDevice = currentPage * devicesPerPage;
   const indexOfFirstDevice = indexOfLastDevice - devicesPerPage;
   const currentDevices = filteredDevices.slice(indexOfFirstDevice, indexOfLastDevice);
   const totalPages = Math.ceil(filteredDevices.length / devicesPerPage);
 
-  // ページ変更処理
+  // Page change handler
   const handlePageChange = (pageNumber: number) => {
     if (pageNumber < 1 || pageNumber > totalPages) return;
     setCurrentPage(pageNumber);
   };
 
-  // 列幅調整の処理
+  // Column resize handlers
   const handleResizeMouseDown = (e: React.MouseEvent, columnName: string) => {
     e.preventDefault();
     setResizingColumn(columnName);
@@ -80,7 +80,7 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
     if (!resizingColumn) return;
     
     const diffX = e.clientX - startX;
-    const newWidth = Math.max(50, startWidth + diffX); // 最小幅を50pxに制限
+  const newWidth = Math.max(50, startWidth + diffX); // Enforce minimum width 50px
     
     setColumnWidths(prevWidths => ({
       ...prevWidths,
@@ -94,14 +94,14 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
     document.removeEventListener('mouseup', handleResizeMouseUp);
   };
   
-  // CSVエクスポートの処理
+  // CSV export handler
   const handleExport = () => {
     if (filteredDevices.length === 0) {
-      window.alert('エクスポートするデバイスがありません。');
+      window.alert('No devices to export.');
       return;
     }
     
-    // CSVヘッダー (英語表記)
+  // CSV headers
     const headers = [
       'DeviceName',
       'DeviceID',
@@ -113,7 +113,7 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
       'ObjectID'
     ];
     
-    // デバイスデータをCSV行に変換
+  // Convert each device to a CSV row (quote values, escape quotes)
     const csvRows = filteredDevices.map(device => [
       device.displayName || '',
       device.deviceId || '',
@@ -125,14 +125,14 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
       device.id || ''
     ].map(value => `"${value.replace(/"/g, '""')}"`).join(','));
     
-    // CSVデータの作成
+  // Build CSV data
     const csvContent = [headers.join(','), ...csvRows].join('\n');
     
-    // BOMを含めたCSVファイルの作成
+  // Create blob with BOM for Excel compatibility
     const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     
-    // ダウンロードリンクの作成
+  // Create download link element
     const link = document.createElement('a');
     const now = new Date();
     const timestamp = now.toISOString().replace(/[:.]/g, '-').substring(0, 19);
@@ -140,19 +140,19 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
     link.download = `devices_${groupName}_${timestamp}.csv`;
     link.href = url;
     
-    // クリックしてダウンロード
+  // Trigger download
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     
-    // URLの解放
+  // Revoke object URL (delayed)
     setTimeout(() => URL.revokeObjectURL(url), 100);
   };
   
-  // CSVインポートの処理
+  // CSV import handler
   const handleImport = () => {
     if (!selectedGroupId || !selectedGroupOUPath || !onImportDevices) {
-      window.alert('OUグループが選択されていないか、インポート機能が利用できません。');
+      window.alert('No OU group selected or import feature unavailable.');
       return;
     }
     
@@ -168,37 +168,37 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
       reader.onload = async (event) => {
         try {
           const csvContent = event.target?.result as string;
-          console.log('CSVファイルを読み込みました:', csvContent.substring(0, 200) + '...');
+          console.log('Loaded CSV file:', csvContent.substring(0, 200) + '...');
           
-          // BOMの削除
+          // Remove BOM if present
           const content = csvContent.replace(/^\uFEFF/, '');
           
-          // CSVをパースする
+          // Parse CSV
           const lines = content.split('\n');
           
-          // ヘッダー行を取得して確認
+          // Extract and sanitize header row
           const headers = lines[0].split(',').map(header => 
-            header.trim().replace(/^"(.*)"$/, '$1') // ダブルクォート処理
+            header.trim().replace(/^"(.*)"$/, '$1') // Strip surrounding quotes
           );
           
-          // ObjectID列のインデックスを検索
+          // Locate ObjectID column
           const objectIdColumnIndex = headers.findIndex(header => 
             header.toLowerCase() === 'objectid'
           );
           
           if (objectIdColumnIndex === -1) {
-            window.alert('CSVファイルに必須列 "ObjectID" が見つかりません。');
+            window.alert('Required column "ObjectID" not found in CSV.');
             return;
           }
           
-          // データ行を処理
+          // Process data rows
           const deviceIds: string[] = [];
           
           for (let i = 1; i < lines.length; i++) {
-            if (!lines[i].trim()) continue; // 空行はスキップ
+            if (!lines[i].trim()) continue; // Skip empty lines
             
             const values = lines[i].split(',').map(value => 
-              value.trim().replace(/^"(.*)"$/, '$1') // ダブルクォート処理
+              value.trim().replace(/^"(.*)"$/, '$1') // Strip surrounding quotes
             );
             
             if (values.length <= objectIdColumnIndex) continue;
@@ -207,35 +207,35 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
             if (objectId) deviceIds.push(objectId);
           }
           
-          console.log(`CSV から ${deviceIds.length} 個のデバイスIDが見つかりました`);
+          console.log(`Found ${deviceIds.length} device IDs in CSV`);
           
-          // 上限チェック
+          // Enforce import limit
           if (deviceIds.length > 20) {
-            window.alert(`一度に処理できるデバイスは最大20台です。現在 ${deviceIds.length} 台のデバイスが指定されています。`);
+            window.alert(`Up to 20 devices can be processed at once. Currently ${deviceIds.length} devices specified.`);
             return;
           }
           
           if (deviceIds.length === 0) {
-            window.alert('インポートするデバイスが見つかりませんでした。');
+            window.alert('No devices found to import.');
             return;
           }
           
-          // 確認ダイアログ
-          if (window.confirm(`${deviceIds.length} 台のデバイスを "${selectedGroupName}" グループに割り当てますか？`)) {
+      // Confirmation dialog
+      if (window.confirm(`Assign ${deviceIds.length} devices to group "${selectedGroupName}"?`)) {
             try {
-              // インポート処理を実行
+        // Perform import
               await onImportDevices(deviceIds, selectedGroupOUPath);
               
-              // 成功メッセージ
-              window.alert(`${deviceIds.length} 台のデバイスを "${selectedGroupName}" グループに正常に割り当てました。`);
+        // Success message
+        window.alert(`Successfully assigned ${deviceIds.length} devices to group "${selectedGroupName}".`);
             } catch (importError) {
-              console.error('デバイスインポートエラー:', importError);
-              window.alert(`デバイスの割り当て中にエラーが発生しました: ${importError instanceof Error ? importError.message : String(importError)}`);
+        console.error('Device import error:', importError);
+        window.alert(`Error assigning devices: ${importError instanceof Error ? importError.message : String(importError)}`);
             }
           }
         } catch (error) {
-          console.error('CSVの解析に失敗しました:', error);
-          window.alert('CSVファイルの読み込みに失敗しました。ファイル形式を確認してください。');
+      console.error('Failed to parse CSV:', error);
+      window.alert('Failed to load CSV file. Please verify the file format.');
         }
       };
       
@@ -245,25 +245,24 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
     input.click();
   };
   
-  // ページネーションコントロールをレンダリング
+  // Render pagination controls
   const renderPagination = () => {
     if (totalPages <= 1) return null;
 
-    // ページネーション用の配列を生成
-    // 最大5ページ分表示し、現在のページを中心に表示
+  // Build page list (show up to 5 pages centered around current page)
     let pages: number[] = [];
     const maxVisiblePages = 5;
     
     if (totalPages <= maxVisiblePages) {
-      // 合計ページが5以下の場合はすべてのページを表示
+  // Show all pages when total pages <= maxVisiblePages
       pages = Array.from({ length: totalPages }, (_, i) => i + 1);
     } else {
-      // 中央に現在のページを配置する
+  // Center current page
       const leftOffset = Math.floor(maxVisiblePages / 2);
       let startPage = Math.max(1, currentPage - leftOffset);
       const endPage = Math.min(totalPages, startPage + maxVisiblePages - 1);
       
-      // 右端に達した場合は左側を調整
+  // Adjust left edge when reaching end
       if (endPage - startPage < maxVisiblePages - 1) {
         startPage = Math.max(1, endPage - maxVisiblePages + 1);
       }
@@ -315,8 +314,8 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
         
         <div className="pagination-info">
           {filteredDevices.length > 0 ? 
-            `${indexOfFirstDevice + 1}-${Math.min(indexOfLastDevice, filteredDevices.length)} / ${filteredDevices.length}件` :
-            '0件'
+            `${indexOfFirstDevice + 1}-${Math.min(indexOfLastDevice, filteredDevices.length)} / ${filteredDevices.length} devices` :
+            '0'
           }
         </div>
       </div>
@@ -329,7 +328,7 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
         <div className="search-box">
           <input
             type="text"
-            placeholder="デバイス名またはオブジェクトIDで検索"
+            placeholder="Search by device name or object ID"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="search-input"
@@ -338,7 +337,7 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
             <button 
               className="clear-search" 
               onClick={() => setSearchTerm('')}
-              title="検索をクリア"
+              title="Clear search"
             >
               ✕
             </button>
@@ -350,23 +349,23 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
             className="button button-small" 
             onClick={handleExport}
             disabled={isLoading || filteredDevices.length === 0}
-            title="デバイス一覧をCSVでエクスポート"
+            title="Export device list as CSV"
           >
-            エクスポート
+            Export
           </button>
           <button 
             className="button button-small" 
             onClick={handleImport}
             disabled={isLoading}
-            title="CSVからデバイスをインポート"
+            title="Import devices from CSV"
           >
-            インポート
+            Import
           </button>
         </div>
       </div>
 
       {isLoading ? (
-        <div className="loading">デバイス情報を読み込み中...</div>
+  <div className="loading">Loading device information...</div>
       ) : currentDevices.length > 0 ? (
         <>
           <div className="device-list">
@@ -374,14 +373,14 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
               <thead>
                 <tr>
                   <th className="resizable-column" style={{width: `${columnWidths.name}px`}}>
-                    名前
+                    Name
                     <div 
                       className="resize-handle" 
                       onMouseDown={(e) => handleResizeMouseDown(e, 'name')}
                     />
                   </th>
                   <th className="resizable-column" style={{width: `${columnWidths.id}px`}}>
-                    デバイスID
+                    Device ID
                     <div 
                       className="resize-handle" 
                       onMouseDown={(e) => handleResizeMouseDown(e, 'id')}
@@ -395,28 +394,28 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
                     />
                   </th>
                   <th className="resizable-column" style={{width: `${columnWidths.version}px`}}>
-                    バージョン
+                    Version
                     <div 
                       className="resize-handle" 
                       onMouseDown={(e) => handleResizeMouseDown(e, 'version')}
                     />
                   </th>
                   <th className="resizable-column" style={{width: `${columnWidths.manufacturer}px`}}>
-                    製造元
+                    Manufacturer
                     <div 
                       className="resize-handle" 
                       onMouseDown={(e) => handleResizeMouseDown(e, 'manufacturer')}
                     />
                   </th>
                   <th className="resizable-column" style={{width: `${columnWidths.model}px`}}>
-                    モデル
+                    Model
                     <div 
                       className="resize-handle" 
                       onMouseDown={(e) => handleResizeMouseDown(e, 'model')}
                     />
                   </th>
                   <th className="resizable-column" style={{width: `${columnWidths.date}px`}}>
-                    登録日
+                    Enrollment Date
                     <div 
                       className="resize-handle" 
                       onMouseDown={(e) => handleResizeMouseDown(e, 'date')}
@@ -452,8 +451,8 @@ const DeviceList: React.FC<DeviceListProps> = ({ devices, isLoading, onDeviceCon
       ) : (
         <div className="no-devices">
           {searchTerm ? 
-            '検索条件に一致するデバイスがありません。' : 
-            'このOUにデバイスはありません。'
+            'No devices match the search criteria.' : 
+            'No devices in this OU.'
           }
         </div>
       )}

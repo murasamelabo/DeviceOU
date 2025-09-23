@@ -8,21 +8,21 @@ const CreateOUDialog: React.FC<ICreateOUDialogProps> = ({ isOpen, onDismiss, onC
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // 親グループに応じて自動的にOU種別を設定
+  // Auto-select OU entity type based on parent group
   useEffect(() => {
     if (parentGroup) {
-      // 親グループの名前でOU種別を判断
+      // Determine OU type from parent group displayName
       if (parentGroup.displayName?.startsWith('U_OU=')) {
         setEntityType('user');
-        console.log('親がユーザーOUのため、ユーザーOU種別を自動選択しました');
+        console.log('Parent is a User OU; automatically selecting user type');
       } else if (parentGroup.displayName?.startsWith('D_OU=')) {
         setEntityType('device');
-        console.log('親がデバイスOUのため、デバイスOU種別を自動選択しました');
+        console.log('Parent is a Device OU; automatically selecting device type');
       }
     } else {
-      // 親グループがnullまたはundefinedの場合はデフォルトをデバイスOUに設定
+      // Default to device OU if no parent
       setEntityType('device');
-      console.log('親グループが存在しないため、デフォルトでデバイスOU種別を選択しました');
+      console.log('No parent group; defaulting to device OU');
     }
   }, [parentGroup]);
 
@@ -30,7 +30,7 @@ const CreateOUDialog: React.FC<ICreateOUDialogProps> = ({ isOpen, onDismiss, onC
 
   const handleSubmit = async () => {
     if (!ouName.trim()) {
-      setError('OUの名前を入力してください。');
+      setError('Please enter an OU name.');
       return;
     }
 
@@ -41,7 +41,7 @@ const CreateOUDialog: React.FC<ICreateOUDialogProps> = ({ isOpen, onDismiss, onC
       setOUName('');
       onDismiss();
     } catch (err) {
-      setError(`OUの作成に失敗しました: ${err instanceof Error ? err.message : String(err)}`);
+      setError(`Failed to create OU: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setIsSubmitting(false);
     }
@@ -51,22 +51,22 @@ const CreateOUDialog: React.FC<ICreateOUDialogProps> = ({ isOpen, onDismiss, onC
     <div className="modal">
       <div className="modal-content">
         <div className="modal-header">
-          <h3 className="modal-title">OUの作成</h3>
+          <h3 className="modal-title">Create OU</h3>
           <button className="modal-close" onClick={onDismiss}>&times;</button>
         </div>
         <div className="modal-body">
           <div className="form-group">
-            <label className="form-label">OU名:</label>
+            <label className="form-label">OU Name:</label>
             <input 
               type="text" 
               className="form-input" 
               value={ouName}
               onChange={(e) => setOUName(e.target.value)}
-              placeholder="例: Sales、Marketing など"
+              placeholder="e.g., Sales, Marketing"
             />
           </div>
           <div className="form-group" style={{ marginTop: '10px' }}>
-            <label className="form-label">OU種別:</label>
+            <label className="form-label">OU Type:</label>
             <div style={{ display: 'flex', gap: '15px', marginTop: '5px' }}>
               <div>
                 <input 
@@ -76,12 +76,12 @@ const CreateOUDialog: React.FC<ICreateOUDialogProps> = ({ isOpen, onDismiss, onC
                   value="device"
                   checked={entityType === 'device'} 
                   onChange={() => setEntityType('device')}
-                  disabled={!!parentGroup && parentGroup.displayName?.startsWith('U_OU=')} // ユーザーOUの下では無効化
+                  disabled={!!parentGroup && parentGroup.displayName?.startsWith('U_OU=')} // Disable under a User OU
                 />
                 <label htmlFor="device-ou" style={{ 
                   marginLeft: '5px',
                   opacity: !!parentGroup && parentGroup.displayName?.startsWith('U_OU=') ? 0.5 : 1
-                }}>デバイスOU</label>
+                }}>Device OU</label>
               </div>
               <div>
                 <input 
@@ -91,27 +91,27 @@ const CreateOUDialog: React.FC<ICreateOUDialogProps> = ({ isOpen, onDismiss, onC
                   value="user"
                   checked={entityType === 'user'} 
                   onChange={() => setEntityType('user')}
-                  disabled={!!parentGroup && parentGroup.displayName?.startsWith('D_OU=')} // デバイスOUの下では無効化
+                  disabled={!!parentGroup && parentGroup.displayName?.startsWith('D_OU=')} // Disable under a Device OU
                 />
                 <label htmlFor="user-ou" style={{ 
                   marginLeft: '5px',
                   opacity: !!parentGroup && parentGroup.displayName?.startsWith('D_OU=') ? 0.5 : 1
-                }}>ユーザーOU</label>
+                }}>User OU</label>
               </div>
             </div>
-            {/* 親グループに基づくヘルプメッセージ */}
+            {/* Help message based on parent group */}
             {parentGroup && (
               <div style={{ marginTop: '5px', fontSize: '0.8em', color: '#666' }}>
                 {parentGroup.displayName?.startsWith('D_OU=') 
-                  ? '親がデバイスOUのため、デバイスOUのみ作成可能です' 
+                  ? 'Parent is a Device OU; only device OU can be created.' 
                   : parentGroup.displayName?.startsWith('U_OU=')
-                    ? '親がユーザーOUのため、ユーザーOUのみ作成可能です'
-                    : 'OUの種別を選択してください'}
+                    ? 'Parent is a User OU; only user OU can be created.'
+                    : 'Select OU type.'}
               </div>
             )}
             {!parentGroup && (
               <div style={{ marginTop: '5px', fontSize: '0.8em', color: '#666' }}>
-                作成するOUの種別を選択してください
+                Select the type of OU to create.
               </div>
             )}
           </div>
@@ -123,14 +123,14 @@ const CreateOUDialog: React.FC<ICreateOUDialogProps> = ({ isOpen, onDismiss, onC
             onClick={onDismiss} 
             disabled={isSubmitting}
           >
-            キャンセル
+            Cancel
           </button>
           <button 
             className="button button-primary" 
             onClick={handleSubmit}
             disabled={isSubmitting}
           >
-            {isSubmitting ? '作成中...' : '作成'}
+            {isSubmitting ? 'Creating...' : 'Create'}
           </button>
         </div>
       </div>

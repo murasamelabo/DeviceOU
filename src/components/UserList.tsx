@@ -18,7 +18,7 @@ const UserList: React.FC<UserListProps> = ({
   selectedGroupId, 
   selectedGroupOUPath 
 }) => {
-  // 状態管理
+  // State management
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [usersPerPage] = useState<number>(10);
@@ -32,22 +32,22 @@ const UserList: React.FC<UserListProps> = ({
     id: 100
   });
   
-  // 列幅調整のための状態
+  // Column resizing state
   const [resizingColumn, setResizingColumn] = useState<string | null>(null);
   const [startX, setStartX] = useState<number>(0);
   const [startWidth, setStartWidth] = useState<number>(0);
   const tableRef = useRef<HTMLTableElement>(null);
 
-  // 検索条件が変わるたびにフィルター適用
+  // Apply filter each time the search term changes
   useEffect(() => {
-    // 空の検索語の場合はすべてのユーザーを表示
+  // Show all users if search term is empty
     if (searchTerm.trim() === '') {
       setFilteredUsers(users);
       setCurrentPage(1);
       return;
     }
 
-    // 検索条件に基づいてユーザーをフィルタリング
+  // Filter users based on search term across multiple fields
     const filtered = users.filter(user => 
       (user.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) || 
        user.userPrincipalName?.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -60,43 +60,43 @@ const UserList: React.FC<UserListProps> = ({
     setCurrentPage(1);
   }, [searchTerm, users]);
 
-  // ページネーション処理
+  // Pagination calculations
   const indexOfLastUser = currentPage * usersPerPage;
   const indexOfFirstUser = indexOfLastUser - usersPerPage;
   const currentUsers = filteredUsers.slice(indexOfFirstUser, indexOfLastUser);
   const totalPages = Math.max(1, Math.ceil(filteredUsers.length / usersPerPage));
 
-  // 前のページへ
+  // Go to previous page
   const goToPreviousPage = () => {
     if (currentPage > 1) {
       setCurrentPage(currentPage - 1);
     }
   };
 
-  // 次のページへ
+  // Go to next page
   const goToNextPage = () => {
     if (currentPage < totalPages) {
       setCurrentPage(currentPage + 1);
     }
   };
 
-  // 列の幅調整開始
+  // Begin column resize
   const handleResizeStart = (e: React.MouseEvent, columnName: string, initialWidth: number) => {
     e.preventDefault();
     setResizingColumn(columnName);
     setStartX(e.clientX);
     setStartWidth(initialWidth);
     
-    // マウスの移動と解放のイベントをウィンドウに追加
+  // Attach mouse move/up listeners to window
     document.addEventListener('mousemove', handleResize);
     document.addEventListener('mouseup', handleResizeEnd);
   };
 
-  // 列の幅調整中
+  // Column resizing in progress
   const handleResize = (e: MouseEvent) => {
     if (resizingColumn) {
       const diff = e.clientX - startX;
-      const newWidth = Math.max(50, startWidth + diff); // 最小幅を50pxに設定
+  const newWidth = Math.max(50, startWidth + diff); // Enforce 50px minimum width
       
       setColumnWidths(prev => ({
         ...prev,
@@ -105,19 +105,19 @@ const UserList: React.FC<UserListProps> = ({
     }
   };
 
-  // 列の幅調整終了
+  // End column resize
   const handleResizeEnd = () => {
     setResizingColumn(null);
-    // イベントリスナーを削除
+  // Remove listeners
     document.removeEventListener('mousemove', handleResize);
     document.removeEventListener('mouseup', handleResizeEnd);
   };
 
-  // 表のヘッダーとデータをレンダリング
+  // Render table header row
   const renderTableHeader = () => (
     <tr>
       <th style={{ width: columnWidths.displayName }}>
-        表示名
+  Display Name
         <div 
           className="resize-handle"
           onMouseDown={(e) => handleResizeStart(e, 'displayName', columnWidths.displayName)}
@@ -131,21 +131,21 @@ const UserList: React.FC<UserListProps> = ({
         />
       </th>
       <th style={{ width: columnWidths.mail }}>
-        メール
+  Mail
         <div 
           className="resize-handle"
           onMouseDown={(e) => handleResizeStart(e, 'mail', columnWidths.mail)}
         />
       </th>
       <th style={{ width: columnWidths.companyName }}>
-        会社名
+  Company
         <div 
           className="resize-handle"
           onMouseDown={(e) => handleResizeStart(e, 'companyName', columnWidths.companyName)}
         />
       </th>
       <th style={{ width: columnWidths.department }}>
-        部署
+  Department
         <div 
           className="resize-handle"
           onMouseDown={(e) => handleResizeStart(e, 'department', columnWidths.department)}
@@ -165,7 +165,7 @@ const UserList: React.FC<UserListProps> = ({
     if (isLoading) {
       return (
         <tr>
-          <td colSpan={6} className="loading-message">ユーザー情報を読み込み中...</td>
+          <td colSpan={6} className="loading-message">Loading user information...</td>
         </tr>
       );
     }
@@ -173,7 +173,7 @@ const UserList: React.FC<UserListProps> = ({
     if (users.length === 0) {
       return (
         <tr>
-          <td colSpan={6} className="empty-message">このOUには登録されているユーザーがありません</td>
+          <td colSpan={6} className="empty-message">No users registered in this OU.</td>
         </tr>
       );
     }
@@ -181,7 +181,7 @@ const UserList: React.FC<UserListProps> = ({
     if (currentUsers.length === 0) {
       return (
         <tr>
-          <td colSpan={6} className="empty-message">検索条件に一致するユーザーがありません</td>
+          <td colSpan={6} className="empty-message">No users match the search criteria.</td>
         </tr>
       );
     }
@@ -191,7 +191,7 @@ const UserList: React.FC<UserListProps> = ({
         key={user.id || index} 
         onContextMenu={(e) => onUserContextMenu(e, user)}
       >
-        <td title={user.displayName}>{user.displayName || '(名前なし)'}</td>
+  <td title={user.displayName}>{user.displayName || '(No name)'}</td>
         <td title={user.userPrincipalName}>{user.userPrincipalName || '-'}</td>
         <td title={user.mail}>{user.mail || '-'}</td>
         <td title={user.companyName}>{user.companyName || '-'}</td>
@@ -204,15 +204,15 @@ const UserList: React.FC<UserListProps> = ({
   return (
     <div className="user-list-container">
       <div className="user-list-header">
-        <h2>ユーザー一覧{selectedGroupName ? ` - ${selectedGroupName}` : ''}</h2>
+  <h2>User List{selectedGroupName ? ` - ${selectedGroupName}` : ''}</h2>
         <div className="search-container">
           <input
             type="text"
-            placeholder="ユーザー検索..."
+            placeholder="Search users..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
           />
-          <span className="search-count">{filteredUsers.length} ユーザー</span>
+          <span className="search-count">{filteredUsers.length} users</span>
         </div>
       </div>
 
@@ -232,16 +232,16 @@ const UserList: React.FC<UserListProps> = ({
           onClick={goToPreviousPage} 
           disabled={currentPage === 1}
         >
-          前へ
+          Prev
         </button>
         <span className="page-info">
-          ページ {currentPage} / {totalPages}
+          Page {currentPage} / {totalPages}
         </span>
         <button 
           onClick={goToNextPage} 
           disabled={currentPage === totalPages}
         >
-          次へ
+          Next
         </button>
       </div>
     </div>

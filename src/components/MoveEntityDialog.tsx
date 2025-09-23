@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import type { IGroup, IDevice, IUser } from '../types';
 
-// エンティティは IDevice または IUser のいずれか
+// Entity can be either IDevice or IUser
 export type Entity = IDevice | IUser;
 
 interface MoveEntityDialogProps {
@@ -11,7 +11,7 @@ interface MoveEntityDialogProps {
   entity: Entity | null;
   groups: IGroup[];
   rootGroup: IGroup | null;
-  entityType: 'device' | 'user'; // エンティティタイプを指定
+  entityType: 'device' | 'user'; // Specify the entity type
 }
 
 const MoveEntityDialog: React.FC<MoveEntityDialogProps> = ({
@@ -28,7 +28,7 @@ const MoveEntityDialog: React.FC<MoveEntityDialogProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // ダイアログが開かれるたびに選択状態をリセット
+    // Reset selection state every time the dialog opens
     if (isOpen) {
       setSelectedOUPath(null);
       setError(null);
@@ -37,7 +37,7 @@ const MoveEntityDialog: React.FC<MoveEntityDialogProps> = ({
 
   const handleMove = async () => {
     if (!selectedOUPath || !entity) {
-      setError(`移動先の組織単位を選択してください`);
+      setError('Please select a destination organizational unit.');
       return;
     }
 
@@ -48,22 +48,22 @@ const MoveEntityDialog: React.FC<MoveEntityDialogProps> = ({
       await onMoveEntity(entity, selectedOUPath);
       onClose();
     } catch (error) {
-      console.error(`${entityType === 'device' ? 'デバイス' : 'ユーザー'}移動エラー:`, error);
-      setError(`${entityType === 'device' ? 'デバイス' : 'ユーザー'}の移動に失敗しました`);
+      console.error(`${entityType === 'device' ? 'Device' : 'User'} move error:`, error);
+      setError(`Failed to move the ${entityType === 'device' ? 'device' : 'user'}.`);
     } finally {
       setIsProcessing(false);
     }
   };
 
-  // ツリー構造を再帰的にレンダリング
+  // Render tree structure recursively
   const renderGroupTree = (group: IGroup, level: number = 0) => {
     if (!group) return null;
     
-    // エンティティタイプに応じてグループをフィルタリング
-    // ユーザーOUの場合はU_OU=で始まるグループのみを表示し、デバイスOUの場合はD_OU=で始まるグループのみを表示
+  // Filter groups depending on the entity type
+  // Show only groups starting with U_OU= for user OU or D_OU= for device OU
     const prefix = entityType === 'user' ? 'U_OU=' : 'D_OU=';
     
-    // 表示名がプレフィックスで始まるか、またはOrgRootグループである場合のみ表示
+  // Show only when displayName starts with the prefix or is the OrgRoot group
     const shouldDisplay = group.displayName.startsWith(prefix) || group.displayName === 'OrgRoot';
     
     if (!shouldDisplay) return null;
@@ -98,13 +98,13 @@ const MoveEntityDialog: React.FC<MoveEntityDialogProps> = ({
       <div className="modal-content" style={{ width: '500px', maxHeight: '80vh', display: 'flex', flexDirection: 'column' }}>
         <div className="modal-header">
           <h3 className="modal-title">
-            {entityType === 'device' ? 'デバイス' : 'ユーザー'}の移動
+            Move {entityType === 'device' ? 'Device' : 'User'}
           </h3>
           <button className="modal-close" onClick={onClose}>&times;</button>
         </div>
         <div className="modal-body" style={{ overflow: 'auto', flex: 1, minHeight: '300px' }}>
           <p>
-            <strong>{entity?.displayName}</strong> を移動する組織単位を選択してください
+            Select the organizational unit to move <strong>{entity?.displayName}</strong> to.
           </p>
           
           <div className="tree-container-modal" style={{ height: '300px', overflow: 'auto', border: '1px solid #ddd', padding: '10px', marginBottom: '10px' }}>
@@ -117,7 +117,7 @@ const MoveEntityDialog: React.FC<MoveEntityDialogProps> = ({
           
           {selectedOUPath && (
             <div className="selected-ou">
-              <p><strong>選択中の移動先: </strong> {selectedOUPath.replace(/[DU]_OU=/g, '')}</p>
+              <p><strong>Selected destination: </strong> {selectedOUPath.replace(/[DU]_OU=/g, '')}</p>
             </div>
           )}
         </div>
@@ -127,7 +127,7 @@ const MoveEntityDialog: React.FC<MoveEntityDialogProps> = ({
             onClick={onClose}
             disabled={isProcessing}
           >
-            キャンセル
+            Cancel
           </button>
           <button
             className="button button-primary"
@@ -136,10 +136,10 @@ const MoveEntityDialog: React.FC<MoveEntityDialogProps> = ({
           >
             {isProcessing ? (
               <>
-                <span className="spinner"></span> 処理中...
+                <span className="spinner"></span> Processing...
               </>
             ) : (
-              '移動'
+              'Move'
             )}
           </button>
         </div>

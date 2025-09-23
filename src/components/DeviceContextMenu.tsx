@@ -10,8 +10,8 @@ interface DeviceContextMenuProps {
 const DeviceContextMenu: React.FC<DeviceContextMenuProps> = ({ x, y, onMoveDevice, onMakeUnmanaged }) => {
   return (
     <div className="context-menu" style={{ top: y, left: x }}>
-      <div className="context-menu-item" onClick={onMoveDevice}>OUを移動</div>
-      <div className="context-menu-item" onClick={onMakeUnmanaged}>UnManagedに戻す</div>
+      <div className="context-menu-item" onClick={onMoveDevice}>Move to OU</div>
+      <div className="context-menu-item" onClick={onMakeUnmanaged}>Return to Unmanaged</div>
     </div>
   );
 };

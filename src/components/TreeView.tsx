@@ -8,7 +8,7 @@ interface TreeViewProps {
   onContextMenu: (event: React.MouseEvent, group: IGroup) => void;
   onExpandGroup: (group: IGroup) => void;
   isLoading: boolean;
-  title?: string; // 追加: タイトル表示用
+  title?: string; // Optional section title
 }
 
 const TreeView: React.FC<TreeViewProps> = ({
@@ -22,7 +22,7 @@ const TreeView: React.FC<TreeViewProps> = ({
 }) => {
   const renderGroupNode = (group: IGroup) => {
     if (!group || !group.id) {
-      return null; // グループが無効な場合は何もレンダリングしない
+      return null; // Do not render if group is invalid
     }
     
     const isSelected = selectedGroup?.id === group.id;
@@ -66,9 +66,9 @@ const TreeView: React.FC<TreeViewProps> = ({
     <div className="tree-view-content" title={title}>
       {title && <h4 className="tree-section-title">{title}</h4>}
       {isLoading ? (
-        <div className="loading">読み込み中...</div>
+        <div className="loading">Loading...</div>
       ) : !groups || groups.length === 0 ? (
-        <div className="empty-tree">表示するグループがありません</div>
+        <div className="empty-tree">No groups to display</div>
       ) : (
         <div className="tree-nodes-container">
           {groups.map((group, index) => (
@@ -82,8 +82,8 @@ const TreeView: React.FC<TreeViewProps> = ({
   );
 };
 
-export const ContextMenu: React.FC<IContextMenuProps> = ({ x, y, onCreateOU, onDeleteOU, onApplyIntunePolicy, onSetDelegation }) => {
-  // コンテキストメニュー項目クリック時のイベント処理を改善
+export const ContextMenu: React.FC<IContextMenuProps> = ({ x, y, group, onCreateOU, onDeleteOU, onApplyIntunePolicy, onSetDelegation, onManageConditionalAccess, onManageEnterpriseApps }) => {
+  // Improved event handling for context menu item clicks
   const handleMenuItemClick = (handler?: () => void) => (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
@@ -92,13 +92,21 @@ export const ContextMenu: React.FC<IContextMenuProps> = ({ x, y, onCreateOU, onD
     }
   };
   
+  const isUserOU = group?.displayName?.startsWith('U_OU=');
+
   return (
     <div className="context-menu" style={{ top: y, left: x }}>
-      <div className="context-menu-item" onClick={handleMenuItemClick(onCreateOU)}>OU を作成</div>
-      <div className="context-menu-item" onClick={handleMenuItemClick(onDeleteOU)}>OU を削除</div>
-      <div className="context-menu-item" onClick={handleMenuItemClick(onApplyIntunePolicy)}>Intune ポリシーを適用</div>
+      <div className="context-menu-item" onClick={handleMenuItemClick(onCreateOU)}>Create OU</div>
+      <div className="context-menu-item" onClick={handleMenuItemClick(onDeleteOU)}>Delete OU</div>
+      <div className="context-menu-item" onClick={handleMenuItemClick(onApplyIntunePolicy)}>Apply Intune Policy</div>
+      {isUserOU && onManageConditionalAccess && (
+        <div className="context-menu-item" onClick={handleMenuItemClick(onManageConditionalAccess)}>Apply Conditional Access...</div>
+      )}
+      {isUserOU && onManageEnterpriseApps && (
+        <div className="context-menu-item" onClick={handleMenuItemClick(onManageEnterpriseApps)}>Apply Enterprise Apps...</div>
+      )}
       {onSetDelegation && (
-        <div className="context-menu-item" onClick={handleMenuItemClick(onSetDelegation)}>委任を設定する</div>
+        <div className="context-menu-item" onClick={handleMenuItemClick(onSetDelegation)}>Set Delegation</div>
       )}
     </div>
   );

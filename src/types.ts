@@ -1,17 +1,17 @@
-// この型定義ファイルはアプリケーション全体で使用される型を定義します
-// モジュールであることを明示するためのインポート文
+// This type definition file declares types used across the whole application.
+// Import statement to ensure this file is treated as a module.
 import { ReactNode } from 'react';
 
-// プロジェクト全体で使用される型定義
+// Type definitions used across the project
 export interface IGroup {
   id: string;
   displayName: string;
-  ouPath?: string; // フルパス値（自分自身も含む）
-  displayOUPath?: string; // 表示用の親までのパス（自分自身は含まない）
+  ouPath?: string; // Full OU path value (includes itself)
+  displayOUPath?: string; // Path for display up to parent (excludes itself)
   children?: IGroup[];
   isExpanded?: boolean;
   level?: number;
-  // スキーマ拡張の動的プロパティに対応するためのインデックスシグネチャ
+  // Index signature to support dynamic properties from schema extensions
   [key: string]: any;
 }
 
@@ -23,10 +23,10 @@ export interface IDevice {
   operatingSystemVersion?: string;
   model?: string;
   manufacturer?: string;
-  ouPath?: string; // デバイスに設定されたOU Path
+  ouPath?: string; // OU Path assigned to the device
   enrolledDateTime?: string;
   lastSyncDateTime?: string;
-  // スキーマ拡張の動的プロパティに対応するためのインデックスシグネチャ
+  // Index signature to support dynamic properties from schema extensions
   [key: string]: any;
 }
 
@@ -59,6 +59,9 @@ export interface IContextMenuProps {
   onDeleteOU: () => void;
   onApplyIntunePolicy: () => void;
   onSetDelegation: () => void;
+  // New actions for user OU right-click
+  onManageConditionalAccess?: () => void;
+  onManageEnterpriseApps?: () => void;
 }
 
 export interface IConfigurationContextMenuProps {
@@ -98,7 +101,7 @@ export interface IAppState {
   selectedGroup?: IGroup | null;
   selectedTab?: string;
   
-  // 以下の4つは明示的に必要なプロパティ
+  // The following four properties are explicitly required
   deviceRootGroup: IGroup | null;
   deviceOUGroups: IGroup[];
   userOUGroups: IGroup[];
@@ -144,6 +147,44 @@ export interface IAppState {
   deviceConfigurations?: IDeviceConfiguration[];
   isLoadingConfigurations?: boolean;
   
-  // その他のプロパティのためのインデックスシグネチャ
+  // Conditional Access (for User OU detail tabs)
+  conditionalAccessPolicies?: any[]; // All CA policies (catalog)
+  assignedConditionalAccessPolicies?: any[]; // Policies where selected group is targeted
+  isLoadingConditionalAccess?: boolean;
+  
+  // Enterprise Applications (service principal assignments)
+  enterpriseApplications?: any[]; // Catalog list (paged subset)
+  assignedEnterpriseApplications?: any[]; // App role assignments for selected group
+  isLoadingEnterpriseApps?: boolean;
+  
+  // User detail pane sub-tab: 'intune' | 'conditionalAccess' | 'enterpriseApps'
+  userDetailTab?: 'intune' | 'conditionalAccess' | 'enterpriseApps';
+  
+  // Index signature for any additional properties
+  [key: string]: any;
+}
+
+export interface IConditionalAccessPolicy {
+  id: string;
+  displayName: string;
+  state?: string; // enabled / disabled
+  conditions?: any;
+  grantControls?: any;
+  [key: string]: any;
+}
+
+export interface IEnterpriseApplicationSummary {
+  id: string;
+  displayName: string;
+  appId?: string;
+  appRoles?: any[];
+  [key: string]: any;
+}
+
+export interface IEnterpriseAppAssignment {
+  id: string; // assignment id
+  principalDisplayName?: string;
+  appRoleId?: string;
+  resourceDisplayName?: string;
   [key: string]: any;
 }

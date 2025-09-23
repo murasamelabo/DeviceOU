@@ -23,7 +23,7 @@ const MoveDeviceDialog: React.FC<MoveDeviceDialogProps> = ({
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // ダイアログが開かれるたびに選択状態をリセット
+    // Reset selection state every time the dialog opens
     if (isOpen) {
       setSelectedOUPath(null);
       setError(null);
@@ -32,7 +32,7 @@ const MoveDeviceDialog: React.FC<MoveDeviceDialogProps> = ({
 
   const handleMove = async () => {
     if (!selectedOUPath) {
-      setError('移動先の組織単位を選択してください');
+      setError('Please select a destination organizational unit.');
       return;
     }
 
@@ -43,14 +43,14 @@ const MoveDeviceDialog: React.FC<MoveDeviceDialogProps> = ({
       await onMoveDevice(selectedOUPath);
       onClose();
     } catch (error) {
-      console.error('デバイス移動エラー:', error);
-      setError('デバイスの移動に失敗しました');
+      console.error('Device move error:', error);
+      setError('Failed to move the device.');
     } finally {
       setIsProcessing(false);
     }
   };
 
-  // ツリー構造を再帰的にレンダリング
+  // Render tree structure recursively
   const renderGroupTree = (group: IGroup, level: number = 0) => {
     if (!group) return null;
 
@@ -79,11 +79,11 @@ const MoveDeviceDialog: React.FC<MoveDeviceDialogProps> = ({
     <div className="modal">
       <div className="modal-content" style={{ width: '500px', maxHeight: '80vh', display: 'flex', flexDirection: 'column' }}>
         <div className="modal-header">
-          <h3 className="modal-title">デバイスの移動</h3>
+          <h3 className="modal-title">Move Device</h3>
           <button className="modal-close" onClick={onClose}>&times;</button>
         </div>
         <div className="modal-body" style={{ overflow: 'auto', flex: 1, minHeight: '300px' }}>
-          <p><strong>{device?.displayName}</strong> を移動する組織単位を選択してください</p>
+          <p>Select the organizational unit to move <strong>{device?.displayName}</strong> to.</p>
           
           <div className="tree-container-modal" style={{ height: '300px', overflow: 'auto', border: '1px solid #ddd', padding: '10px', marginBottom: '10px' }}>
             {rootGroup && renderGroupTree(rootGroup)}
@@ -95,7 +95,7 @@ const MoveDeviceDialog: React.FC<MoveDeviceDialogProps> = ({
           
           {selectedOUPath && (
             <div className="selected-ou">
-              <p><strong>選択中の移動先: </strong> {selectedOUPath}</p>
+              <p><strong>Selected destination: </strong> {selectedOUPath}</p>
             </div>
           )}
         </div>
@@ -105,7 +105,7 @@ const MoveDeviceDialog: React.FC<MoveDeviceDialogProps> = ({
             onClick={onClose}
             disabled={isProcessing}
           >
-            キャンセル
+            Cancel
           </button>
           <button
             className="button button-primary"
@@ -114,10 +114,10 @@ const MoveDeviceDialog: React.FC<MoveDeviceDialogProps> = ({
           >
             {isProcessing ? (
               <>
-                <span className="spinner"></span> 処理中...
+                <span className="spinner"></span> Processing...
               </>
             ) : (
-              '移動'
+              'Move'
             )}
           </button>
         </div>

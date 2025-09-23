@@ -62,4 +62,15 @@ export interface IGraphService {
   // OU関連の汎用メソッド
   createBothOUGroups(ouName: string, parentOuPath: string, tenantId: string, extensionPropertyName: string): Promise<{deviceGroup: any, userGroup: any}>;
   ensureOUGroupsExist(ouPath: string, tenantId: string, extensionPropertyName: string): Promise<{deviceGroup: any, userGroup: any}>;
+
+  // 条件付きアクセス (Conditional Access) 関連
+  getConditionalAccessPolicies(): Promise<any[]>;
+  addGroupToConditionalAccessPolicy(policyId: string, groupId: string): Promise<void>;
+  removeGroupFromConditionalAccessPolicy(policyId: string, groupId: string): Promise<void>;
+
+  // エンタープライズアプリ (Service Principal) 割当関連
+  listEnterpriseApplications(pageSize?: number, skipToken?: string): Promise<{ applications: any[], nextLink: string | null }>;
+  getEnterpriseAppAssignments(servicePrincipalId: string): Promise<any[]>;
+  assignGroupToEnterpriseApplication(servicePrincipalId: string, groupId: string, appRoleId?: string): Promise<any>;
+  removeGroupAssignmentFromEnterpriseApplication(servicePrincipalId: string, assignmentId: string): Promise<void>;
 }
