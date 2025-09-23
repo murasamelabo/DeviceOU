@@ -1,11 +1,11 @@
-// 現在の型定義ファイルはsrc/types.tsに移行されています
-// このファイルはダミーのモジュールとして使用
+// The current type definitions have been moved to src/types.ts
+// This file acts only as a dummy module wrapper
 
-// 何かをインポートすることで確実にモジュールとして認識させる
+// Import something to ensure this is treated as a module
 import { ReactNode } from 'react';
 
-// 空のインターフェースをエクスポート
+// Export an empty placeholder interface
 export interface ITypeIndexPlaceholder {}
 
-// メインの型定義ファイルから型を再エクスポート
+// Re-export all types from the main type definition file
 export * from '../types';

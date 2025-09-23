@@ -20,12 +20,12 @@ const UserContextMenu: React.FC<UserContextMenuProps> = ({
 }) => {
   if (!visible) return null;
   
-  // クリック時に親要素へのイベント伝播を防止
+  // Prevent event propagation to parent on click
   const handleClick = (e: React.MouseEvent) => {
     e.stopPropagation();
   };
 
-  // メニューの位置調整（画面外にはみ出さないように）
+  // Adjust menu position to keep it within viewport
   const adjustPosition = () => {
     const menuWidth = 200;
     const menuHeight = 120;
@@ -45,20 +45,18 @@ const UserContextMenu: React.FC<UserContextMenuProps> = ({
       style={adjustPosition()}
       onClick={handleClick}
     >
-      <div className="context-menu-header">
-        ユーザー操作
-      </div>
+      <div className="context-menu-header">User Actions</div>
       <div 
         className="context-menu-item"
         onClick={onMoveUser}
       >
-        別のOUに移動
+        Move to another OU
       </div>
       <div 
         className="context-menu-item destructive"
         onClick={onRemoveUserFromOU}
       >
-        OUから削除
+        Remove from OU
       </div>
     </div>
   );

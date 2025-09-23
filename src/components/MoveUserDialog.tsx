@@ -16,12 +16,12 @@ const MoveUserDialog: React.FC<MoveUserDialogProps> = ({ isOpen, onClose, onMove
   const [filteredGroups, setFilteredGroups] = useState<IGroup[]>([]);
   const [isMoving, setIsMoving] = useState<boolean>(false);
   
-  // グループリストをフラット化する関数
+  // Function to flatten the group list
   const flattenGroups = (groups: IGroup[], result: IGroup[] = []): IGroup[] => {
     if (!Array.isArray(groups)) return result;
     
     groups.forEach(group => {
-      // グループ名が U_OU= または D_OU= で始まるものだけをフィルタリング
+  // Only include groups whose displayName starts with U_OU= or D_OU=
       if (group.displayName && (group.displayName.startsWith('U_OU=') || group.displayName.startsWith('D_OU='))) {
         result.push(group);
       }
@@ -34,7 +34,7 @@ const MoveUserDialog: React.FC<MoveUserDialogProps> = ({ isOpen, onClose, onMove
     return result;
   };
 
-  // 検索条件が変更されたときにフィルタリングを適用
+  // Apply filtering whenever the search term changes
   useEffect(() => {
     const flatGroups = flattenGroups(groups);
     
@@ -51,7 +51,7 @@ const MoveUserDialog: React.FC<MoveUserDialogProps> = ({ isOpen, onClose, onMove
     setFilteredGroups(filtered);
   }, [searchTerm, groups]);
 
-  // 移動処理
+  // Move operation
   const handleMove = async () => {
     if (!user || !selectedGroup || !selectedGroup.ouPath) return;
     
@@ -60,14 +60,14 @@ const MoveUserDialog: React.FC<MoveUserDialogProps> = ({ isOpen, onClose, onMove
       await onMoveUser(user, selectedGroup.ouPath);
       onClose();
     } catch (error) {
-      console.error('ユーザーの移動中にエラーが発生しました:', error);
-      alert(`ユーザーの移動中にエラーが発生しました: ${error instanceof Error ? error.message : '不明なエラー'}`);
+  console.error('An error occurred while moving the user:', error);
+  alert(`An error occurred while moving the user: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setIsMoving(false);
     }
   };
 
-  // ダイアログが閉じられたときにステートをリセット
+  // Reset state when the dialog is closed
   const handleClose = () => {
     setSelectedGroup(null);
     setSearchTerm('');
@@ -76,7 +76,7 @@ const MoveUserDialog: React.FC<MoveUserDialogProps> = ({ isOpen, onClose, onMove
 
   if (!isOpen) return null;
 
-  // OU名を表示用に変換する関数（D_OU= や U_OU= プレフィックスを除去）
+  // Convert the OU name for display (remove D_OU= or U_OU= prefix)
   const getDisplayOUName = (name: string): string => {
     if (name.startsWith('D_OU=')) return name.substring(5);
     if (name.startsWith('U_OU=')) return name.substring(5);
@@ -87,17 +87,17 @@ const MoveUserDialog: React.FC<MoveUserDialogProps> = ({ isOpen, onClose, onMove
     <div className="dialog-overlay">
       <div className="dialog">
         <div className="dialog-header">
-          <h2>ユーザーの移動</h2>
+          <h2>Move User</h2>
           <button className="close-button" onClick={handleClose}>×</button>
         </div>
         
         <div className="dialog-content">
-          <p>ユーザー <strong>{user?.displayName}</strong> を移動先のOUを選択してください：</p>
+          <p>Select the target OU to move user <strong>{user?.displayName}</strong> to:</p>
           
           <div className="search-container">
             <input
               type="text"
-              placeholder="OU名で検索..."
+              placeholder="Search by OU name..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
             />
@@ -118,7 +118,7 @@ const MoveUserDialog: React.FC<MoveUserDialogProps> = ({ isOpen, onClose, onMove
                 ))}
               </ul>
             ) : (
-              <div className="empty-message">条件に一致するOUグループがありません</div>
+              <div className="empty-message">No OU groups match the criteria.</div>
             )}
           </div>
         </div>
@@ -129,14 +129,14 @@ const MoveUserDialog: React.FC<MoveUserDialogProps> = ({ isOpen, onClose, onMove
             onClick={handleClose}
             disabled={isMoving}
           >
-            キャンセル
+            Cancel
           </button>
           <button
             className="primary-button"
             onClick={handleMove}
             disabled={!selectedGroup || isMoving}
           >
-            {isMoving ? '移動中...' : '移動'}
+            {isMoving ? 'Moving...' : 'Move'}
           </button>
         </div>
       </div>

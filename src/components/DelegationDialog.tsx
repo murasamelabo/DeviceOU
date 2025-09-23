@@ -52,11 +52,11 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
   const [searchResults, setSearchResults] = useState<ISearchUser[]>([]);
   const [isSearching, setIsSearching] = useState<boolean>(false);
   
-  // カラム定義
+  // Column definitions
   const roleAssignmentColumns: IColumn[] = [
     { 
       key: 'user', 
-      name: 'ユーザー名', 
+      name: 'User Name', 
       fieldName: 'displayName', 
       minWidth: 150, 
       maxWidth: 200,
@@ -64,7 +64,7 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
     },
     { 
       key: 'userPrincipalName', 
-      name: 'メールアドレス', 
+      name: 'Email Address', 
       fieldName: 'userPrincipalName', 
       minWidth: 200, 
       maxWidth: 300,
@@ -72,17 +72,17 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
     },
     { 
       key: 'actions', 
-      name: 'アクション', 
+      name: 'Actions', 
       minWidth: 100, 
       maxWidth: 100,
       isResizable: false,
       onRender: (item: IUserAssignment) => {
-        console.log('レンダリング対象アイテム:', item);
+        console.log('Rendering assignment item:', item);
         return (
           <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
             <DefaultButton
               iconProps={{ iconName: 'Delete' }}
-              text="削除"
+              text="Remove"
               onClick={() => handleRemoveRoleAssignment(item.id)}
               styles={{
                 root: { 
@@ -108,31 +108,31 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
   const searchResultColumns: IColumn[] = [
     { 
       key: 'displayName', 
-      name: 'ユーザー名', 
+  name: 'User Name', 
       fieldName: 'displayName', 
       minWidth: 150, 
       maxWidth: 200 
     },
     { 
       key: 'userPrincipalName', 
-      name: 'メールアドレス', 
+  name: 'Email Address', 
       fieldName: 'userPrincipalName', 
       minWidth: 200, 
       maxWidth: 300 
     },
     { 
       key: 'actions', 
-      name: 'アクション', 
+  name: 'Actions', 
       minWidth: 100, 
       maxWidth: 100,
       isResizable: false,
       onRender: (item: ISearchUser) => {
-        console.log('検索結果アイテム:', item);
+    console.log('Search result item:', item);
         return (
           <div style={{ display: 'flex', justifyContent: 'center', width: '100%' }}>
             <PrimaryButton
               iconProps={{ iconName: 'Add' }}
-              text="追加"
+      text="Add"
               onClick={() => handleAssignRole(item.id)}
               styles={{
                 root: { 
@@ -151,53 +151,53 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
     }
   ];
 
-  // ダイアログが開かれたときにデータを読み込む
+  // Load data when dialog is opened
   useEffect(() => {
     if (isOpen) {
       loadAdministrativeUnitAndRoles();
     }
   }, [isOpen]);
 
-  // Administrative UnitとRole Assignmentsを読み込む
+  // Load Administrative Unit and Role Assignments
   const loadAdministrativeUnitAndRoles = async () => {
     setIsLoading(true);
     setError(null);
     try {
-      // OUPathに対応するAdministrative Unitを検索
+      // Find Administrative Unit by OU path
       let adminUnit = await graphService.getAdministrativeUnitByOUPath(ouPath);
       
-      // Administrative Unitが存在しなければ作成
+      // Create Administrative Unit if not found
       if (!adminUnit) {
-        console.log('Administrative Unitが見つかりませんでした。新規作成します...');
+        console.log('Administrative Unit not found. Creating new one...');
         adminUnit = await graphService.createAdministrativeUnit(`AU_${groupName.replace('D_OU=', '')}`, ouPath);
       }
       
       setAdministrativeUnit(adminUnit);
       
-      // 役割の割り当てを取得
+      // Retrieve role assignments
       if (adminUnit && adminUnit.id) {
         const assignments = await graphService.getAdministrativeUnitRoleAssignments(adminUnit.id);
-        console.log('取得したロール割り当て:', JSON.stringify(assignments, null, 2));
+        console.log('Retrieved role assignments:', JSON.stringify(assignments, null, 2));
         setRoleAssignments(assignments);
       }
     } catch (err) {
-      console.error('Administrative Unitの読み込み中にエラーが発生しました:', err);
-      setError('管理ユニットデータの読み込み中にエラーが発生しました。');
+      console.error('Error loading Administrative Unit:', err);
+      setError('Failed to load Administrative Unit data.');
     } finally {
       setIsLoading(false);
     }
   };
 
-  // ロール割り当てを削除
+  // Remove role assignment
   const handleRemoveRoleAssignment = async (assignmentId: string) => {
     if (!administrativeUnit?.id) {
-      setError('管理ユニットが見つかりません。');
+      setError('Administrative Unit not found.');
       return;
     }
     
     if (!assignmentId) {
-      console.error('割り当てIDが指定されていません');
-      setError('削除する割り当てが特定できません。');
+      console.error('Assignment ID not specified');
+      setError('Cannot identify assignment to remove.');
       return;
     }
     
@@ -206,31 +206,31 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
     setSuccess(null);
     
     try {
-      console.log(`割り当て ${assignmentId} を削除します...`);
+      console.log(`Removing assignment ${assignmentId} ...`);
       await graphService.removeRoleAssignmentFromUser(administrativeUnit.id, assignmentId);
       
-      console.log('ロール割り当て解除成功');
+      console.log('Role assignment removal succeeded');
       
-      // 成功した場合、リストを更新
+      // Update list on success
       setRoleAssignments(prevAssignments => {
         const filtered = prevAssignments.filter(assignment => assignment.id !== assignmentId);
-        console.log(`残りの割り当て: ${filtered.length} 件`);
+        console.log(`Remaining assignments: ${filtered.length}`);
         return filtered;
       });
       
-      setSuccess('ロールの割り当てを解除しました。');
+      setSuccess('Role assignment removed.');
     } catch (err: any) {
-      console.error('ロールの割り当て解除中にエラーが発生しました:', err);
-      setError(`ロールの割り当て解除に失敗しました: ${err.message || 'Unknown error'}`);
+      console.error('Error removing role assignment:', err);
+      setError(`Failed to remove role assignment: ${err.message || 'Unknown error'}`);
     } finally {
       setIsLoading(false);
     }
   };
 
-  // ユーザー検索
+  // Search users
   const handleSearch = async () => {
     if (!searchQuery || searchQuery.length < 3) {
-      setError('検索するには3文字以上入力してください。');
+      setError('Enter at least 3 characters to search.');
       return;
     }
     
@@ -241,17 +241,17 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
       const users = await graphService.searchUsers(searchQuery);
       setSearchResults(users);
     } catch (err) {
-      console.error('ユーザー検索中にエラーが発生しました:', err);
-      setError('ユーザーの検索に失敗しました。');
+    console.error('Error searching users:', err);
+    setError('Failed to search users.');
     } finally {
       setIsSearching(false);
     }
   };
 
-  // ロールを割り当て
+  // Assign role
   const handleAssignRole = async (userId: string) => {
     if (!administrativeUnit?.id) {
-      setError('管理ユニットが見つかりません。');
+    setError('Administrative Unit not found.');
       return;
     }
     
@@ -260,23 +260,22 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
     setSuccess(null);
     
     try {
-      console.log(`ユーザー ${userId} にロールを割り当てます...`);
+  console.log(`Assigning role to user ${userId} ...`);
       const assignment = await graphService.assignCloudDeviceAdminRoleToUser(administrativeUnit.id, userId);
       
-      console.log('ロール割り当て成功:', assignment);
+  console.log('Role assignment succeeded:', assignment);
       
-      // 成功した場合、リストを更新するため再読み込み
+  // Reload list on success
       await loadAdministrativeUnitAndRoles();
       
-      setSuccess('クラウドデバイス管理者ロールを割り当てました。');
+  setSuccess('Cloud Device Administrator role assigned.');
       
-      // 検索結果をクリアして、割り当てた人が検索結果の中で再度表示されないようにする
+  // Clear search results so assigned user isn't shown again
       setSearchResults([]);
       setSearchQuery('');
     } catch (err: any) {
-      console.error('ロールの割り当て中にエラーが発生しました:', err);
-      // エラーメッセージをより具体的に表示
-      setError(`ロールの割り当てに失敗しました: ${err.message || 'Unknown error'}`);
+  console.error('Error assigning role:', err);
+  setError(`Failed to assign role: ${err.message || 'Unknown error'}`);
     } finally {
       setIsLoading(false);
     }
@@ -288,21 +287,21 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
       onDismiss={onClose}
       dialogContentProps={{
         type: DialogType.largeHeader,
-        title: '委任設定',
-        subText: `${groupName} のデバイス管理権限を委任するユーザーを管理します。`
+        title: 'Delegation Settings',
+        subText: `Manage users delegated device management permissions for ${groupName}.`
       }}
       minWidth={700}
       maxWidth={800}
     >
       {isLoading ? (
-        <Spinner size={SpinnerSize.large} label="読み込み中..." />
+        <Spinner size={SpinnerSize.large} label="Loading..." />
       ) : (
         <>
           {error && (
             <MessageBar 
               messageBarType={MessageBarType.error} 
               isMultiline={true} 
-              dismissButtonAriaLabel="閉じる"
+              dismissButtonAriaLabel="Close"
               onDismiss={() => setError(null)}
               styles={{ root: { marginBottom: 10 } }}
             >
@@ -314,7 +313,7 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
             <MessageBar 
               messageBarType={MessageBarType.success} 
               isMultiline={false} 
-              dismissButtonAriaLabel="閉じる"
+              dismissButtonAriaLabel="Close"
               onDismiss={() => setSuccess(null)}
               styles={{ root: { marginBottom: 10 } }}
             >
@@ -323,9 +322,9 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
           )}
           
           <div style={{ marginTop: 20, marginBottom: 20 }}>
-            <h3>現在の割り当て</h3>
+            <h3>Current Assignments</h3>
             {roleAssignments.length === 0 ? (
-              <p>クラウドデバイス管理者の割り当てはありません。</p>
+              <p>No Cloud Device Administrator assignments.</p>
             ) : (
               <DetailsList
                 items={roleAssignments}
@@ -342,10 +341,10 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
           </div>
           
           <div style={{ marginTop: 20, marginBottom: 20 }}>
-            <h3>ユーザーを追加</h3>
+            <h3>Add User</h3>
             <div style={{ display: 'flex', marginBottom: 10 }}>
               <SearchBox
-                placeholder="ユーザー名またはメールアドレスを入力"
+                placeholder="Enter user name or email address"
                 onChange={(_, newValue) => setSearchQuery(newValue || '')}
                 onSearch={handleSearch}
                 disabled={isSearching}
@@ -355,12 +354,12 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
                 onClick={handleSearch} 
                 disabled={isSearching || !searchQuery || searchQuery.length < 3}
               >
-                検索
+                Search
               </PrimaryButton>
             </div>
             
             {isSearching ? (
-              <Spinner label="検索中..." />
+              <Spinner label="Searching..." />
             ) : searchResults.length > 0 ? (
               <DetailsList
                 items={searchResults}
@@ -374,14 +373,14 @@ const DelegationDialog: React.FC<IDelegationDialogProps> = ({
                 }}
               />
             ) : searchQuery.length >= 3 ? (
-              <p>検索結果はありません</p>
+      <p>No search results</p>
             ) : null}
           </div>
         </>
       )}
       
       <DialogFooter>
-        <PrimaryButton onClick={onClose}>閉じる</PrimaryButton>
+    <PrimaryButton onClick={onClose}>Close</PrimaryButton>
       </DialogFooter>
     </Dialog>
   );

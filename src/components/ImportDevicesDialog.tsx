@@ -30,8 +30,8 @@ const ImportDevicesDialog: React.FC<ImportDevicesDialogProps> = ({ isOpen, onClo
       onClose();
       setDeviceIds('');
     } catch (error) {
-      console.error('デバイスのインポート中にエラーが発生しました:', error);
-      alert(`デバイスのインポート中にエラーが発生しました: ${error instanceof Error ? error.message : '不明なエラー'}`);
+      console.error('Error occurred while importing devices:', error);
+      alert(`An error occurred while importing devices: ${error instanceof Error ? error.message : 'Unknown error'}`);
     } finally {
       setIsImporting(false);
     }
@@ -40,11 +40,11 @@ const ImportDevicesDialog: React.FC<ImportDevicesDialogProps> = ({ isOpen, onClo
   return (
     <div className="dialog-overlay">
       <div className="dialog-content">
-        <h3>デバイスのインポート</h3>
+  <h3>Import Devices</h3>
         <form onSubmit={handleSubmit}>
           <div className="form-group">
             <label>
-              デバイスID (1行に1つのIDを入力):
+              Device IDs (enter one ID per line):
               <textarea
                 value={deviceIds}
                 onChange={(e) => setDeviceIds(e.target.value)}
@@ -56,16 +56,16 @@ const ImportDevicesDialog: React.FC<ImportDevicesDialogProps> = ({ isOpen, onClo
           </div>
           <div className="form-group">
             <label>
-              インポート先のOU:
+              Target OU:
               <input type="text" value={targetOUPath} disabled />
             </label>
           </div>
           <div className="button-group">
             <button type="submit" disabled={isImporting}>
-              {isImporting ? 'インポート中...' : 'インポート'}
+              {isImporting ? 'Importing...' : 'Import'}
             </button>
             <button type="button" onClick={onClose} disabled={isImporting}>
-              キャンセル
+              Cancel
             </button>
           </div>
         </form>

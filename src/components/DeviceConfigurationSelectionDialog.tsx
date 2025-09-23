@@ -10,7 +10,7 @@ const DeviceConfigurationSelectionDialog: React.FC<IDeviceConfigurationSelection
 }) => {
   const [searchTerm, setSearchTerm] = useState('');
   
-  // 検索するとき、大文字と小文字を区別せずに検索
+  // Case-insensitive search while filtering
   const filteredConfigurations = useMemo(() => {
     return configurations.filter((config: IDeviceConfiguration) => 
       config.displayName?.toLowerCase().includes(searchTerm.toLowerCase()) || 
@@ -18,7 +18,7 @@ const DeviceConfigurationSelectionDialog: React.FC<IDeviceConfigurationSelection
     );
   }, [configurations, searchTerm]);
 
-  // モーダルが閉じられた時に検索語をリセット
+  // Reset search term when modal closes
   useEffect(() => {
     if (!isOpen) {
       setSearchTerm('');
@@ -29,14 +29,14 @@ const DeviceConfigurationSelectionDialog: React.FC<IDeviceConfigurationSelection
 
   const formatDate = (dateString: string | undefined) => {
     if (!dateString) return '';
-    return new Date(dateString).toLocaleString('ja-JP');
+  return new Date(dateString).toLocaleString('en-US');
   };
 
   return (
     <div className="modal">
       <div className="modal-content" style={{ maxHeight: '80vh', display: 'flex', flexDirection: 'column' }}>
         <div className="modal-header">
-          <h2 className="modal-title">Intuneポリシーの選択</h2>
+          <h2 className="modal-title">Select Intune Policy</h2>
           <button className="modal-close" onClick={onClose}>&times;</button>
         </div>
         
@@ -44,7 +44,7 @@ const DeviceConfigurationSelectionDialog: React.FC<IDeviceConfigurationSelection
           <div className="modal-search" style={{ padding: '10px 15px', borderBottom: '1px solid #e0e0e0' }}>
             <input
               type="text"
-              placeholder="ポリシー名で検索..."
+              placeholder="Search by policy name..."
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               style={{
@@ -62,26 +62,26 @@ const DeviceConfigurationSelectionDialog: React.FC<IDeviceConfigurationSelection
           {isLoading ? (
             <div className="loading">
               <div className="spinner"></div>
-              <div>デバイス構成を読み込み中...</div>
+        <div>Loading device configurations...</div>
             </div>
           ) : configurations.length === 0 ? (
             <div className="empty-state">
-              デバイス構成が見つかりません。Intuneでデバイス構成を作成してください。
+        No device configurations found. Please create device configurations in Intune.
             </div>
           ) : (
             <div className="configuration-list">
               {filteredConfigurations.length === 0 ? (
                 <div className="empty-state" style={{ padding: '20px' }}>
-                  検索条件に一致するポリシーが見つかりません。
+          No policies match the search criteria.
                 </div>
               ) : (
                 <table className="device-table" style={{ width: '100%', borderCollapse: 'collapse' }}>
                   <thead>
                     <tr>
-                      <th>名前</th>
-                      <th>説明</th>
-                      <th>最終更新日時</th>
-                      <th>操作</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Last Modified</th>
+            <th>Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -95,7 +95,7 @@ const DeviceConfigurationSelectionDialog: React.FC<IDeviceConfigurationSelection
                             className="button button-primary"
                             onClick={() => onSelectConfiguration(config.id)}
                           >
-                            選択
+                            Select
                           </button>
                         </td>
                       </tr>
@@ -108,7 +108,7 @@ const DeviceConfigurationSelectionDialog: React.FC<IDeviceConfigurationSelection
         </div>
         
         <div className="modal-footer" style={{ borderTop: '1px solid #e0e0e0', padding: '15px' }}>
-          <button className="button button-secondary" onClick={onClose}>キャンセル</button>
+          <button className="button button-secondary" onClick={onClose}>Cancel</button>
         </div>
       </div>
     </div>
